@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}AI Insights{% endblock %}
+
+{% block content %}
+<h1>🤖 AI Financial Insights</h1>
+
+{% if summary %}
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 12px; margin: 20px 0;">
+    <h2 style="margin-top: 0; color: white;">{{ summary.month }}/{{ summary.year }} Summary</h2>
+    <div style="font-size: 36px; font-weight: bold; margin: 10px 0;">${{ "%.2f"|format(summary.total_spent) }}</div>
+    <p style="opacity: 0.9;">Total spent this month</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 30px 0;">
+    <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h3 style="color: #007bff; margin-top: 0;">📊 Key Insights</h3>
+        <p style="line-height: 1.6; color: #555;">{{ summary.ai_insights }}</p>
+    </div>
+    
+    <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h3 style="color: #28a745; margin-top: 0;">🔮 Next Month Prediction</h3>
+        <p style="line-height: 1.6; color: #555;">{{ summary.predictions }}</p>
+    </div>
+</div>
+
+<div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 20px 0;">
+    <h3 style="color: #dc3545; margin-top: 0;">💡 Recommendations to Save Money</h3>
+    {% set recommendations = summary.recommendations|from_json %}
+    <ol style="line-height: 2; color: #555; padding-left: 20px;">
+        {% for rec in recommendations %}
+        <li style="margin: 10px 0;">{{ rec }}</li>
+        {% endfor %}
+    </ol>
+</div>
+
+<form method="POST" action="{{ url_for('generate_insights') }}" style="margin: 30px 0;">
+    <button type="submit" class="btn" onclick="return confirm('Generate new AI insights? This will replace current insights.')">
+        🔄 Regenerate Insights
+    </button>
+</form>
+
+{% else %}
+<div style="text-align: center; padding: 60px 20px; background: #f8f9fa; border-radius: 12px;">
+    <div style="font-size: 64px; margin-bottom: 20px;">🤖</div>
+    <h2>No Insights Yet</h2>
+    <p style="color: #666; margin: 20px 0;">Generate AI-powered insights about your spending habits</p>
+    <form method="POST" action="{{ url_for('generate_insights') }}">
+        <button type="submit" class="btn" style="font-size: 18px; padding: 12px 30px;">
+            ✨ Generate AI Insights
+        </button>
+    </form>
+</div>
+{% endif %}
+
+{% if all_summaries|length > 1 %}
+<h2 style="margin-top: 50px;">📈 Historical Insights</h2>
+<div style="display: grid; gap: 15px;">
+    {% for s in all_summaries[1:] %}
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong>{{ s.month }}/{{ s.year }}</strong>
+                <span style="color: #666; margin-left: 15px;">${{ "%.2f"|format(s.total_spent) }}</span>
+            </div>
+            <span style="background: #007bff; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px;">Past</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
